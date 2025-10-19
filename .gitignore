@@ -1,4 +1,10 @@
 .vscode
 
+
+# Código compilado
 *.out
 !*.out
+
+# La "base de datos" la guardo con formato bin
+*.bin
+!*.bin
