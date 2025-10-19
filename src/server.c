@@ -1,12 +1,26 @@
 #include "common.h"
+#include <signal.h>
+
+sig_atomic_t ejecutar = 1;
+
+void cerrarServicio(int senial);
 
 int main() {
-    const char *cadena = "10,216,Que onda perri, todo bien?";
-    PeticionRegistro r = strtoptr(cadena);
-
-    printf("argumento: %d\n", r.argumento);
-    printf("numero_registro: %d\n", r.numero_registro);
-    printf("descripcion: %s\n", r.descripcion);
+    signal(cerrarServicio, SIGQUIT);
+    signal(cerrarServicio, SIGTERM);
+    signal(cerrarServicio, SIGINT);
 
     return 0;
+}
+
+
+void cerrarServicio(int senial) {
+    printf("Cerrando servicio...\n");
+    
+    ejecutar = 0;
+
+    // Ignoramos las siguientes llamadas, pues, debemos terminar la iteración
+    signal(SIG_IGN, SIGQUIT);
+    signal(SIG_IGN, SIGTERM);
+    signal(SIG_IGN, SIGINT);
 }
