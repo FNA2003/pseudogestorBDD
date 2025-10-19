@@ -6,8 +6,8 @@
 // prints de la terminal (como el primero con debug).
 
 
-sig_atomic_t ejecutar = 1;
 int cola_id; // Dirección de la cola de mensajes, será global para poder cerrar la escucha
+sig_atomic_t ejecutar = 1;
 void cerrarServicio(int senial);
 
 int main() {
@@ -23,10 +23,9 @@ int main() {
             perror("Error configurando las señales de salida!");
             exit(EXIT_FAILURE);
     }
-
     printf("Señales configuradas!\n\tPara cerrar el servidor use 'Ctrl+C'\n");
 
-    // Si existe la "base de datos" la trato de abrir en modo escritura y lectura
+    // Si existe la "base de datos" la trato de abrir en modo lectura y escritura
     // Si no, la creo y la abro en este mismo modo (NOTA; No se abre en modo w+b por
     // defecto, pués, si el archivo existe, lo "truncará").
     ptrBdd = fopen("db.bin", "r+b");
@@ -62,27 +61,66 @@ int main() {
         } else if (errno == EINVAL)
             break;
 
-        // Preparamos la devolución del mensaje, el pid dado por el cliente será el tipo de envío
+        // Preparamos la devolución del mensaje, el pid dado
+        // por el cliente (en el argumento de msgbuf::mdata(PeticionRegistro)::argumento)
+        // será el tipo de envío
         mensaje.mtype = mensaje.mdata.argumento;
         
+        // Buffer para almacenar mensaje de retorno
+        const char *mensajeEstado;
+        // Almacenar estado de retorno
+        long temp;
+
         switch (interpretarQuery(&mensaje.mdata))
         {
         case PETICION_BORRAR:
-            // TODO
+            temp = borrarRegistro(ptrBdd, mensaje.mdata.numero_registro);
+            // Damos un mensaje según los posibles retornos
+            mensajeEstado = (temp < 0)? "El registro %d está vacío" :
+                            (temp > 0)? "Error interno al borrar el registro %d" :
+                                        "Registro %d borrado!";            
+            // Guardamos en el mensaje a retornar el mensaje de estado
+            sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+            // Por último, el argumento exigue retorno según si hay o no error
+            // Con 1 => Éxito, 0 => Error
+            mensaje.mdata.argumento = temp == 0;
             break;
         case PETICION_CREAR:
-            // TODO
+            temp = crearRegistro(ptrBdd, mensaje.mdata.descripcion);
+            // Si se creó se deja la descripción y se da el estado de éxito + numero de registro
+            // Sino, se avisa del error
+            if (temp <= 0) {
+                mensajeEstado = "Error interno en la alta del registro";
+                strcpy(mensaje.mdata.descripcion, mensajeEstado);
+                mensaje.mdata.argumento = 0;
+            } else {
+                mensaje.mdata.numero_registro = temp;
+                mensaje.mdata.argumento = 1;
+            }
             break;
         case PETICION_ESCRIBIR:
-            // TODO
+            temp = escribirRegistro(ptrBdd, mensaje.mdata.numero_registro, mensaje.mdata.descripcion);
+            mensajeEstado = (temp < 0)? "El registro %d está ocupado":
+                            (temp > 0)? "Error interno al escribir en %d":
+                            mensaje.mdata.descripcion;
+            // Copio el mensaje, en caso de que la cadena auxiliar sea la copia de este, no copiará el formato
+            sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+            mensaje.mdata.argumento = temp == 0;
             break;
         case PETICION_LEER:
-            // TODO
+            temp = leerRegistro(ptrBdd, mensaje.mdata.numero_registro, mensaje.mdata.descripcion);
+            mensajeEstado = (temp < 0)? "El registro %d está vacio":
+                            (temp > 0)? "Error interno al leer en %d":
+                            mensaje.mdata.descripcion; // leerRegistro ya guarda en la cadena el valor leido
+
+            sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+            mensaje.mdata.argumento = temp == 0;
             break;
 
         case PETICION_INVALIDA:
         default:
-            // Retornaría error
+            mensaje.mdata.argumento = 0;
+            strcpy(mensaje.mdata.descripcion, "Petición inválida, o no reconocida!\0");
             break;
         }
 
