@@ -1,15 +1,30 @@
 #include "serverFunctions.h"
 
+// Función local para saber cuantos registros tiene la bdd
+static long cantidadRegistros(FILE *bdd) {
+    if (bdd == NULL) return -1;
+
+    long registros;
+
+    if (fseek(bdd, 0, SEEK_SET) != 0) return -2;
+    if ((registros = ftell(bdd)) < 0) return -3;
+
+    registros = registros / sizeof(Registro);
+
+    return registros;
+}
+
 int inicializarBdd(FILE *bdd) {
+    // Validación de existencia de puntero
     if (bdd == NULL) return 1;
 
-    // Defino un registro vacio sin información que usaré en cada registro a crear
+    // Defino un registro vacio para rellenar la "base de datos"
     Registro registroVacio;
 
     registroVacio.estado = LIBRE;
     memset(&registroVacio.descripcion, 0, MESSAGE_SIZE);
     
-    
+    // Vamos al inicio del archivo para escribir desde ahi
     if (fseek(bdd, 0, SEEK_SET) != 0) return 2;
 
     /* Después de varias pruebas, la mejor forma de almacenar varios registros, es de a uno
@@ -20,22 +35,25 @@ int inicializarBdd(FILE *bdd) {
     return 0;
 }
 
-int leerRegistro(FILE *bdd, const unsigned int numeroRegistro, char lectura[MESSAGE_SIZE]) {
+int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]) {
+    // Validación de parámetros
     if (bdd == NULL || lectura == NULL || numeroRegistro <= 0) return 1;
 
-    unsigned long numeroRegistros;
     Registro valor;
 
-    // Validamos si se quiere leer un registro inexistente
-    fseek(bdd, 0, SEEK_END);
-    numeroRegistros = (unsigned long) ftell(bdd) / sizeof(Registro);
-    if (numeroRegistro > numeroRegistros) return 2;
+    // Obtenemos el número de registros para validar si se halla en el rango el registro pedido
+    long total = cantidadRegistros(bdd);
+    if (numeroRegistro > total || total < 0) return 2;
 
     // Nos movemos desde el inicio al registro que se quiere leer
-    fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET);
-    
-    if (fread(&valor, sizeof(Registro), 1, bdd) != 1) return 3;
+    if (fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET) != 0) return 3;
+    // Y, tratamos de leer el registro
+    if (fread(&valor, sizeof(Registro), 1, bdd) != 1) return 4;
 
+    // Verificamos si el registro no 'existe'
+    if (valor.estado != OCUPADO) return 4;
+
+    // Luego, copiamos el valor del registro a la string del parámetro de entrada
     strcpy(lectura, valor.descripcion);
 
     return 0;
