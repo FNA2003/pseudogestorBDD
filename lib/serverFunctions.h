@@ -26,9 +26,25 @@ int inicializarBdd(FILE *bdd);
 // O, un número negativo en caso contrario
 long crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]);
 
-// Lectura del registro, el valor se colocará en el parámetro 'lectura'
-// En caso de éxito, retorna 0, en caso de error retorna otro número postivo
-// Pero, si el error es lógico-transaccional; retorna un número negativo
-// La lectura es desde 1 hasta N (con N; cantidad de registros)
+
+/*
+ * NOTA: Las siguientes funciones toman el número de registro, no el índice del mismo.
+ * Es decir [1; N], a diferencia del índice [0; N).
+ *
+ * Las siguientes funciones, retornarán siempre 0 en caso de éxito.
+ * Pero, en caso de error de parámetros o de ejecución, retornarán un número positivo.
+ * Ahora, en caso de error lógico-transaccional retornarán un número negativo.
+ * (Llámese error transaccional p.ej.: Borrar un registro vacio, 
+ * leer un registro vacio, escribir sobre un registro ocupado, etc)
+ */
+
+// Lee el registro #'numeroRegistro' del archivo 'bdd' (abierto en modo lectura binaria)
+// Y, lo que se leyó del registro, será copiado en 'lectura'.
 int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]);
+
+// Tratará de borrar el registro #'numeroRegistro' del archivo 'bdd'.
+int borrarRegistro(FILE *bdd, const long numeroRegistro);
+
+// Escribe en el #'nRegistro' de la base de datos 'bdd' la cadena de caracteres 'valor'
+int escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]);
 #endif

@@ -64,8 +64,7 @@ int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE
     Registro valor;
 
     // Obtenemos el número de registros para validar si se halla en el rango el registro pedido
-    long total = cantidadRegistros(bdd);
-    if (numeroRegistro > total || total < 0) return 2;
+    if (numeroRegistro > cantidadRegistros(bdd)) return 2;
 
     // Nos movemos desde el inicio al registro que se quiere leer
     if (fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET) != 0) return 3;
@@ -81,5 +80,57 @@ int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE
     return 0;
 }
 
+int borrarRegistro(FILE *bdd, const long numeroRegistro) {
+    if (bdd == NULL || numeroRegistro <= 0) return 1;
 
-// TODO: Borrar y escribir registro x
+    Registro registroABorrar;
+
+    // 'Cierro' el conjunto aceptado de antes: Numero de registro [0; +Inf]
+    if (numeroRegistro > cantidadRegistros(bdd)) return 2;
+
+    // Voy al registro y lo leo
+    if (fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET) != 0) return 3;
+    if (fread(&registroABorrar, sizeof(Registro), 1, bdd) != 1) return 4;
+
+    // Error transaccional, no podemos borrar un registro vacio/libre
+    if (registroABorrar.estado != OCUPADO) return -1;
+
+    // Unicamente alteramos el estado del registro, no su contenido
+    registroABorrar.estado = BORRADO;
+
+    // Ahora, ya con el registro en estado borrado, volvemos a posicionarnos en su
+    // dirección en el archivo y, lo guardamos
+    if (fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET) != 0) return 5;
+    if (fwrite(&registroABorrar, sizeof(Registro), 1, bdd) != 1) return 6;
+
+    // Éxito
+    return 0;
+}
+
+int escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]) {
+    // Validación inicial de parámetros
+    if (bdd == NULL || nRegistro <= 0 || valor == NULL) return 1;
+
+    Registro registroNuevo;
+
+    // Validación de rango
+    if (nRegistro > cantidadRegistros(bdd)) return 2;
+
+    // Antes de escribir el registro, veo que contenía antes
+    if (fseek(bdd, sizeof(Registro) * (nRegistro - 1), SEEK_SET) != 0) return 3;
+    if (fread(&registroNuevo, sizeof(Registro), 1, bdd) != 1) return 4;
+
+    // No podemos escribir sobre un registro ocupado
+    if (registroNuevo.estado == OCUPADO) return -1;
+
+    // Preparamos el nuevo registro
+    strcpy(registroNuevo.descripcion, valor);
+    registroNuevo.estado = OCUPADO;
+
+    // Nos volvemos a la posición del registro a escribir
+    if (fseek(bdd, sizeof(Registro) * (nRegistro - 1), SEEK_SET) != 0) return 5;
+    if (fread(&registroNuevo, sizeof(Registro), 1, bdd) != 1) return 6;
+
+    // Éxito
+    return 0;
+}
