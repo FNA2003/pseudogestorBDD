@@ -1,6 +1,6 @@
 #include "common.h"
 
-// Busc err ret
+// Buscar errores de retorno
 
 /*
  * Función local y PRIVADA para contar la cantidad de elementos
@@ -56,7 +56,7 @@ PeticionRegistro strtoptr(const char *str) {
     return ret;
 }
 
-int obtenerCola() {
+int obtenerColaMensajes() {
     int retVal;
 
 

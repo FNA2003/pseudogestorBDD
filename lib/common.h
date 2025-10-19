@@ -16,11 +16,6 @@ typedef struct PeticionRegistro {
     char descripcion[MESSAGE_SIZE];
 } PeticionRegistro;
 
-enum Operaciones {
-    leer,
-    borrar,
-    crear
-};
 
 /* 
  * Función que toma un tipo 'PeticionRegistro' y retorna un puntero
@@ -35,7 +30,7 @@ char* prtostr(const PeticionRegistro pReg);
 // retorna un tipo 'PeticionRegistro' correspondiente
 PeticionRegistro strtoptr(const char *str);
 
-// Crear una cola de mensajes mensajes en MESSAGE_ADDR
-int obtenerCola();
+// Obtengo (o creo si no existe) una cola de mensajes mensajes en MESSAGE_ADDR
+int obtenerColaMensajes();
 
 #endif
