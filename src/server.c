@@ -54,9 +54,9 @@ int main() {
 
         // Trato de escuchar un mensaje en la message queue
         // Si hay un error de lectura, dejamos de leer
-        // Pero, si el error no es por msqid inválido muestro el mensaje de erorr
-        // NOTA; La 'msqid' será nula cuando se reciba el handler de salida
-        if (msgrcv(cola_id, &mensaje, sizeof(msgbuf), SERV_TYPE, 0) < 0 && errno != EINVAL) {
+        // Si el error no es por msqid inválido, cola borrada ó, 
+        // recepción de señal del system en espera, muestro el mensaje de error
+        if (msgrcv(cola_id, &mensaje, sizeof(msgbuf), SERV_TYPE, 0) < 0 && errno != EINVAL && errno != EIDRM && errno != EINTR) {
             perror("Error en la lectura de mensajes");
             break;
         } else if (errno == EINVAL)
@@ -85,27 +85,31 @@ int main() {
             // Retornaría error
             break;
         }
+
+        // Envio el mensaje ya modificado con la información de la query
+        // Nota; no agrego validación de envío por la recepción me es indiferente
+        msgsnd(cola_id, &mensaje, sizeof(msgbuf), 0);
     }
 
     
     fclose(ptrBdd); // TODO: Agregar validación?
-
-    // El servidor, al ser 1 (contra N clientes), tratará de eliminar la cola
-    // de mensajes como buena práctica
-    if (msgctl(cola_id, IPC_RMID, NULL) < 0) {
-        perror("Error al tratar de borrar la cola de mensajes");
-        return EXIT_FAILURE;
-    }
 
     return EXIT_SUCCESS;
 }
 
 
 void cerrarServicio(int senial) {
-    printf("Cerrando servicio...\n");
+    printf("\nCerrando servicio...\n");
     
     ejecutar = 0;
-    cola_id = -1; // Cola inválida para que no pueda leer el mensaje
+
+    // El servidor, al ser 1 (contra N clientes), tratará de eliminar la cola
+    // de mensajes como buena práctica
+    if (msgctl(cola_id, IPC_RMID, NULL) < 0)
+        perror("Error al tratar de borrar la cola de mensajes");
+    // Y, además, invalido la dirección de la cola por si no se pudo borrar la cola de mensajes
+    // Asi no puede ser usada
+    cola_id = -1;
 
     // Ignoramos las siguientes llamadas, pues, debemos terminar la iteración
     signal(SIGQUIT, SIG_IGN);
