@@ -59,11 +59,9 @@ PeticionRegistro strtoptr(const char *str) {
 int obtenerColaMensajes() {
     int retVal;
 
-
     retVal = msgget((key_t) MESSAGE_ADDR, 0);
-    if (errno == ENOENT && retVal < 0) {
+    if (errno == ENOENT && retVal < 0)
         retVal = msgget((key_t) MESSAGE_ADDR, IPC_CREAT | IPC_EXCL | 0600);
-    }
 
     return retVal;
 }

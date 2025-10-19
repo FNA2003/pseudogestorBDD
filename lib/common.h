@@ -6,15 +6,24 @@
 #include <string.h>
 #include <sys/msg.h>
 #include <errno.h>
+#include <unistd.h>
 
 #define MESSAGE_ADDR 0xA
 #define MESSAGE_SIZE 100
+#define SERV_TYPE 0 // tipo que se usará para comunicarse hacia el servidor, los clientes, en otro lado, usan su pid
 
 typedef struct PeticionRegistro {
     int argumento; // Entero de retorno ó, pid del proceso cliente (le corresponde a este enviarlo)
     int numero_registro;
     char descripcion[MESSAGE_SIZE];
 } PeticionRegistro;
+
+// Estructura que usamos dentro de la cola de mensajes por compatibilidad con la API
+typedef struct msgbuf {
+    long mtype;
+    PeticionRegistro mdata;
+}msgbuf;
+
 
 
 /* 
