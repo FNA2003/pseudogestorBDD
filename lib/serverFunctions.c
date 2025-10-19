@@ -58,3 +58,7 @@ int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE
 
     return 0;
 }
+
+int crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]) {
+    
+}

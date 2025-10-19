@@ -21,17 +21,13 @@ typedef struct Registro {
 // En caso de éxito, retorna 0, en caso de error un número distinto a este
 int inicializarBdd(FILE *bdd);
 
-/*
- Funciones para:
-    - Agregar registros (En EOF)
-    - Modificar registros
-    - Borrar registros
-    - Leer registro
-*/
-
 // Lectura del registro, el valor se colocará en el parámetro 'lectura'
 // En caso de éxito, retorna 0, en caso de error otro número
 // La lectura es desde 1 hasta N (con N; cantidad de registros)
-int leerRegistro(FILE *bdd, const unsigned int numeroRegistro, char lectura[MESSAGE_SIZE]);
+int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]);
 
+// Función para crear un registro en EOF con contenido -> entrada
+// Este retornará el numero de registro en caso de éxito
+// O, un número negativo en caso contrario
+int crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]);
 #endif
