@@ -13,11 +13,14 @@ int main() {
 
     // TESTING: No será el resultado final
     FILE* ptrBdd = fopen("db.bin", "w+b");
-
-    PeticionRegistro query;
     inicializarBdd(ptrBdd);
     fseek(ptrBdd, 0, SEEK_SET);
-    leerRegistro(ptrBdd, 10, query.descripcion);
+    
+    PeticionRegistro query;
+    char *ejemplo = "Hola, este es un registro después del EOF\0";
+    strcpy(query.descripcion, ejemplo);
+    crearRegistro(ptrBdd, query.descripcion);
+    leerRegistro(ptrBdd, 10001, query.descripcion);
 
     printf("%s\n", query.descripcion);
     fclose(ptrBdd);
