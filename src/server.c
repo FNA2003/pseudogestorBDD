@@ -58,8 +58,7 @@ int main() {
         if (msgrcv(cola_id, &mensaje, sizeof(msgbuf), SERV_TYPE, 0) < 0 && errno != EINVAL && errno != EIDRM && errno != EINTR) {
             perror("Error en la lectura de mensajes");
             break;
-        } else if (errno == EINVAL)
-            break;
+        } else if (errno != EINVAL || errno != EIDRM || errno != EINTR) break;
 
         // Preparamos la devolución del mensaje, el pid dado
         // por el cliente (en el argumento de msgbuf::mdata(PeticionRegistro)::argumento)
