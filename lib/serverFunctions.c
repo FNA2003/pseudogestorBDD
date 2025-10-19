@@ -35,30 +35,6 @@ int inicializarBdd(FILE *bdd) {
     return 0;
 }
 
-int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]) {
-    // Validación de parámetros
-    if (bdd == NULL || lectura == NULL || numeroRegistro <= 0) return 1;
-
-    Registro valor;
-
-    // Obtenemos el número de registros para validar si se halla en el rango el registro pedido
-    long total = cantidadRegistros(bdd);
-    if (numeroRegistro > total || total < 0) return 2;
-
-    // Nos movemos desde el inicio al registro que se quiere leer
-    if (fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET) != 0) return 3;
-    // Y, tratamos de leer el registro
-    if (fread(&valor, sizeof(Registro), 1, bdd) != 1) return 4;
-
-    // Verificamos si el registro no 'existe'
-    if (valor.estado != OCUPADO) return 4;
-
-    // Luego, copiamos el valor del registro a la string del parámetro de entrada
-    strcpy(lectura, valor.descripcion);
-
-    return 0;
-}
-
 long crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]) {
     if (bdd == NULL || entrada == NULL) return -1;
 
@@ -80,3 +56,30 @@ long crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]) {
 
     return nRegistro;
 }
+
+int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]) {
+    // Validación de parámetros
+    if (bdd == NULL || lectura == NULL || numeroRegistro <= 0) return 1;
+
+    Registro valor;
+
+    // Obtenemos el número de registros para validar si se halla en el rango el registro pedido
+    long total = cantidadRegistros(bdd);
+    if (numeroRegistro > total || total < 0) return 2;
+
+    // Nos movemos desde el inicio al registro que se quiere leer
+    if (fseek(bdd, sizeof(Registro) * (numeroRegistro - 1), SEEK_SET) != 0) return 3;
+    // Y, tratamos de leer el registro
+    if (fread(&valor, sizeof(Registro), 1, bdd) != 1) return 4;
+
+    // Verificamos si el registro no 'existe'
+    if (valor.estado != OCUPADO) return -1;
+
+    // Luego, copiamos el valor del registro a la string del parámetro de entrada
+    strcpy(lectura, valor.descripcion);
+
+    return 0;
+}
+
+
+// TODO: Borrar y escribir registro x
