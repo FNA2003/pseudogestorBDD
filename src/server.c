@@ -13,16 +13,16 @@ int main() {
 
     // TESTING: No será el resultado final
     FILE* ptrBdd = fopen("db.bin", "w+b");
-    inicializarBdd(ptrBdd);
+    printf("La inicialización retornó: %d\n", inicializarBdd(ptrBdd));
     fseek(ptrBdd, 0, SEEK_SET);
     
-    PeticionRegistro query;
-    char *ejemplo = "Hola, este es un registro después del EOF\0";
-    strcpy(query.descripcion, ejemplo);
-    crearRegistro(ptrBdd, query.descripcion);
-    leerRegistro(ptrBdd, 10001, query.descripcion);
-
-    printf("%s\n", query.descripcion);
+    char ejemplo[MESSAGE_SIZE] = "Hola, este es un registro de ejemplo\0";
+    printf("Escritura del registro retornó: %d\n", escribirRegistro(ptrBdd, 10, ejemplo));
+    memset(ejemplo, '\0', MESSAGE_SIZE);
+    printf("Lectura del registro retornó: %d\n", leerRegistro(ptrBdd, 10, ejemplo));
+    printf("Y, escribió; %s\n", ejemplo);
+    printf("Borrar el registro retornó: %d\n", borrarRegistro(ptrBdd, 10));
+    printf("Y, si ahora trato de leer el registro, retornará: %d\n", leerRegistro(ptrBdd, 10, ejemplo));
     fclose(ptrBdd);
 
     return 0;

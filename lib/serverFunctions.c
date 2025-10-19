@@ -1,12 +1,18 @@
 #include "serverFunctions.h"
 
+/*
+ * TODO: En cada función que se haga un fseek, fwrite, etc
+ * debemos almacenar la posición apuntada antes de la ejecución para,
+ * al retornar, que el puntero esté sobre la posición original.
+ */
+
 // Función local para saber cuantos registros tiene la bdd
 static long cantidadRegistros(FILE *bdd) {
     if (bdd == NULL) return -1;
 
     long registros;
 
-    if (fseek(bdd, 0, SEEK_SET) != 0) return -2;
+    if (fseek(bdd, 0, SEEK_END) != 0) return -2;
     if ((registros = ftell(bdd)) < 0) return -3;
 
     registros = registros / sizeof(Registro);
@@ -129,7 +135,7 @@ int escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]) {
 
     // Nos volvemos a la posición del registro a escribir
     if (fseek(bdd, sizeof(Registro) * (nRegistro - 1), SEEK_SET) != 0) return 5;
-    if (fread(&registroNuevo, sizeof(Registro), 1, bdd) != 1) return 6;
+    if (fwrite(&registroNuevo, sizeof(Registro), 1, bdd) != 1) return 6;
 
     // Éxito
     return 0;
