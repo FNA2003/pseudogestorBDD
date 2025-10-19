@@ -63,7 +63,7 @@ long crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]) {
     return nRegistro;
 }
 
-int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]) {
+long leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]) {
     // Validación de parámetros
     if (bdd == NULL || lectura == NULL || numeroRegistro <= 0) return 1;
 
@@ -86,7 +86,7 @@ int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE
     return 0;
 }
 
-int borrarRegistro(FILE *bdd, const long numeroRegistro) {
+long borrarRegistro(FILE *bdd, const long numeroRegistro) {
     if (bdd == NULL || numeroRegistro <= 0) return 1;
 
     Registro registroABorrar;
@@ -113,7 +113,7 @@ int borrarRegistro(FILE *bdd, const long numeroRegistro) {
     return 0;
 }
 
-int escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]) {
+long escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]) {
     // Validación inicial de parámetros
     if (bdd == NULL || nRegistro <= 0 || valor == NULL) return 1;
 
