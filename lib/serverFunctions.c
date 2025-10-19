@@ -59,6 +59,24 @@ int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE
     return 0;
 }
 
-int crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]) {
+long crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]) {
+    if (bdd == NULL || entrada == NULL) return -1;
+
+    long nRegistro;
+    Registro registroNuevo;
+
+    // Obtenemos el número del registro a crear
+    if ((nRegistro = cantidadRegistros(bdd)) < 0) return -2;
     
+    nRegistro++;
+
+    // Inicializamos el registro nuevo
+    registroNuevo.estado = OCUPADO;
+    strcpy(registroNuevo.descripcion, entrada);
+
+    // Vamos al EOF para tratar de dar de alta el nuevo registro
+    if (fseek(bdd, 0, SEEK_END) != 0) return -3;
+    if (fwrite(&registroNuevo, sizeof(registroNuevo), 1, bdd) != 1) return -4;
+
+    return nRegistro;
 }

@@ -26,8 +26,8 @@ int inicializarBdd(FILE *bdd);
 // La lectura es desde 1 hasta N (con N; cantidad de registros)
 int leerRegistro(FILE *bdd, const long numeroRegistro, char lectura[MESSAGE_SIZE]);
 
-// Función para crear un registro en EOF con contenido -> entrada
+// Función para dar de alta un registro en EOF con contenido = entrada
 // Este retornará el numero de registro en caso de éxito
 // O, un número negativo en caso contrario
-int crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]);
+long crearRegistro(FILE *bdd, char entrada[MESSAGE_SIZE]);
 #endif
