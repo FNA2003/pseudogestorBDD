@@ -140,3 +140,26 @@ int escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]) {
     // Éxito
     return 0;
 }
+
+enum TipoPeticion interpretarQuery(PeticionRegistro *p) {
+    if (p == NULL) return PETICION_INVALIDA;
+
+    // Acá verificamos dos cosas, si la petición es de lectura, y, si es válida
+    if (strncmp(p->descripcion, "leer", 4) == 0 && p->numero_registro > 0)
+        return PETICION_LEER;
+    
+    // Misma pero para borrar
+    if (strncmp(p->descripcion, "borrar", 6) == 0 && p->numero_registro > 0)
+        return PETICION_BORRAR;
+    
+    // Crear nuevo registro
+    if (p->numero_registro == -1 && strlen(p->descripcion) > 0)
+        return PETICION_CREAR;
+    
+    // Se quiere escribir en un registro
+    if (p->numero_registro > 0 && strlen(p->descripcion) > 0)
+        return PETICION_ESCRIBIR;
+    
+    // Y bueno, ya si todo falla, considero que la petición fué inválida
+    return PETICION_INVALIDA;
+}
