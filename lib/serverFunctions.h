@@ -50,14 +50,14 @@ long escribirRegistro(FILE *bdd, int nRegistro, char valor[MESSAGE_SIZE]);
 
 // Parte de la interfaz que usará el servidor para decidir que hace con cada query
 enum TipoPeticion {
-    PETICION_INVALIDA=-1,
+    PETICION_INVALIDA = -1,
     
-    PETICION_LEER,
-    PETICION_BORRAR,
-    PETICION_ESCRIBIR,
-    PETICION_CREAR,
-    PETICION_LOCK,
-    PETICION_UNLOCK
+    PETICION_LEER = 10,
+    PETICION_BORRAR = 20,
+    PETICION_ESCRIBIR = 30,
+    PETICION_CREAR = 40,
+    PETICION_LOCK = 50,
+    PETICION_UNLOCK = 60
 };
 // Función que, dada una query del cliente, retornará un número que el servidor
 // interpretará para saber que tipo de pedido se le dió

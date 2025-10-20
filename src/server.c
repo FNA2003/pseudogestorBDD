@@ -14,7 +14,7 @@ void cerrarServicio(int senial);
 int main() {
     FILE *ptrBdd;
     msgbuf mensaje; // Estructura que vamos a usar para comunicarnos en la cola de mensajes
-    Lock *inicioListaLockeo;
+    Lock *inicioListaLockeo = NULL;
 
     printf("Comenzando la configuración...\n");
 
