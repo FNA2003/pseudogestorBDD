@@ -44,14 +44,14 @@ int main(void) {
         }
 
         // Envío un mensaje o muestro el error en caso de este
-        if (msgsnd(msgid, &mensaje, sizeof(msgbuf), 0) < 0) {
+        if (msgsnd(msgid, &mensaje, sizeof(PeticionRegistro), 0) < 0) {
             perror("Error al enviar el mensaje!");
             exit(EXIT_FAILURE);
         }
 
         // Cambio el tipo de recepción por el pid propio
         mensaje.mtype = getpid();
-        if (msgrcv(msgid, &mensaje, sizeof(msgbuf), mensaje.mtype, 0) < 0) {
+        if (msgrcv(msgid, &mensaje, sizeof(PeticionRegistro), mensaje.mtype, 0) < 0) {
             perror("Error en la recepción del mensaje!");
             exit(EXIT_FAILURE);
         }
