@@ -159,7 +159,14 @@ enum TipoPeticion interpretarQuery(PeticionRegistro *p) {
     // Se quiere escribir en un registro
     if (p->numero_registro > 0 && strlen(p->descripcion) > 0)
         return PETICION_ESCRIBIR;
+
+    // Se quiere lockear un registro
+    if (strncmp(p->descripcion, "lock", 4) == 0 && p->numero_registro > 0)
+        return PETICION_LOCK;
     
+    if (strncmp(p->descripcion, "unlock", 6) == 0 && p->numero_registro > 0)
+        return PETICION_UNLOCK;
+
     // Y bueno, ya si todo falla, considero que la petición fué inválida
     return PETICION_INVALIDA;
 }
