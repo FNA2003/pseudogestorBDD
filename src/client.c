@@ -44,6 +44,9 @@ int main(void) {
             continue; // Vuelve al inicio del while
         }
 
+        // Pequeña validación :p
+        if (opcionEnt == 10) break;
+
         // Envío un mensaje o muestro el error en caso de este
         if (msgsnd(msgid, &mensaje, sizeof(PeticionRegistro), 0) < 0) {
             perror("Error al enviar el mensaje!");

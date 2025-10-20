@@ -55,6 +55,8 @@ int crearPeticionEscritura(PeticionRegistro *p) {
     printf("|- Valor que desea escribir: ");
     if (fgets(p->descripcion, MESSAGE_SIZE, stdin) == NULL) return 4;
     printf("\n");
+    
+    p->descripcion[strlen(p->descripcion) - 1] = '\0'; // Por las dudas
 
     return 0;
 }
@@ -69,6 +71,8 @@ int crearPeticionCreacion(PeticionRegistro *p) {
     printf("|- Valor que desea dar de alta: ");
     if (fgets(p->descripcion, MESSAGE_SIZE, stdin) == NULL) return 4;
     printf("\n");
+    
+    p->descripcion[strlen(p->descripcion) - 1] = '\0'; // Por las dudas
 
     return 0;
 }
