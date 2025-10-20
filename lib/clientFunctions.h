@@ -14,13 +14,13 @@
  * un número positivo en caso contrario.
  */
 
-int crearPeticionLectura(PeticionRegistro *p, int numero);
+int crearPeticionLectura(PeticionRegistro *p);
 
-int crearPeticionBorrado(PeticionRegistro *p, int numero);
+int crearPeticionBorrado(PeticionRegistro *p);
 
-int crearPeticionEscritura(PeticionRegistro *p, int numero, const char contenido[MESSAGE_SIZE]);
+int crearPeticionEscritura(PeticionRegistro *p);
 
-int crearPeticionCreacion(PeticionRegistro *p, const char contenido[MESSAGE_SIZE]);
+int crearPeticionCreacion(PeticionRegistro *p);
 
 
 #endif

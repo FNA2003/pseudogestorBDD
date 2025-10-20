@@ -1,42 +1,74 @@
 #include "clientFunctions.h"
 
 
-int crearPeticionLectura(PeticionRegistro *p, int numero) {
-    if (p == NULL || numero <= 0) return 1;
+int crearPeticionLectura(PeticionRegistro *p) {
+    if (p == NULL) return 1;
+    char aux[MESSAGE_SIZE]; // Buffer auxiliar para tomar numero_registro
 
     p->argumento = getpid();
     strcpy(p->descripcion, "leer");
-    p->numero_registro = numero;
+
+    // Obtenemos el número de registro
+    printf("|- Introduzca el número de registro a leer: ");
+    if (fgets(aux, MESSAGE_SIZE, stdin) == NULL) return 2;
+    printf("\n");
+
+    // Lo validamos y su conversión a entero
+    if((p->numero_registro = atoi(aux)) < 1) return 3;
 
     return 0;
 }
 
-int crearPeticionBorrado(PeticionRegistro *p, int numero) {
-    if (p == NULL || numero <= 0) return 1;
+int crearPeticionBorrado(PeticionRegistro *p) {
+    if (p == NULL) return 1;
+    char aux[MESSAGE_SIZE]; // Buffer auxiliar para tomar numero_registro
 
     p->argumento = getpid();
     strcpy(p->descripcion, "borrar");
-    p->numero_registro = numero;
+
+    // Obtenemos el número de registro
+    printf("|- Introduzca el número de registro a borrar: ");
+    if (fgets(aux, MESSAGE_SIZE, stdin) == NULL) return 2;
+    printf("\n");
+
+    // Lo validamos y su conversión a entero
+    if((p->numero_registro = atoi(aux)) < 1) return 3;
 
     return 0;
 }
 
-int crearPeticionEscritura(PeticionRegistro *p, int numero, const char contenido[MESSAGE_SIZE]) {
-    if (p == NULL || numero <= 0 || contenido == NULL) return 1;
+int crearPeticionEscritura(PeticionRegistro *p) {
+    if (p == NULL) return 1;
+    char aux[MESSAGE_SIZE]; // Buffer auxiliar para tomar numero_registro
 
     p->argumento = getpid();
-    strcpy(p->descripcion, contenido);
-    p->numero_registro = numero;
+
+    // Obtenemos el número de registro
+    printf("|- Introduzca el número de registro a escribir: ");
+    if (fgets(aux, MESSAGE_SIZE, stdin) == NULL) return 2;
+    printf("\n");
+
+    // Lo validamos y su conversión a entero
+    if((p->numero_registro = atoi(aux)) < 1) return 3;
+
+    // Obtenemos la descripción a escribir
+    printf("|- Valor que desea escribir: ");
+    if (fgets(p->descripcion, MESSAGE_SIZE, stdin) == NULL) return 4;
+    printf("\n");
 
     return 0;
 }
 
-int crearPeticionCreacion(PeticionRegistro *p, const char contenido[MESSAGE_SIZE]) {
-    if (p == NULL || contenido == NULL) return 1;
+int crearPeticionCreacion(PeticionRegistro *p) {
+    if (p == NULL) return 1;
 
     p->argumento = getpid();
-    strcpy(p->descripcion, contenido);
     p->numero_registro = -1;
+
+    // Obtenemos la descripción a escribir
+    printf("|- Valor que desea dar de alta: ");
+    if (fgets(p->descripcion, MESSAGE_SIZE, stdin) == NULL) return 4;
+    printf("\n");
 
     return 0;
 }
