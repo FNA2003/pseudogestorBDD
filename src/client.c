@@ -11,18 +11,18 @@ int main(void) {
 
 
     msgid = obtenerColaMensajes();
-    if (msgid < 0) {
+    if (msgid <= 0) {
         perror("No se pudo obtener la cola de mensajes");
         exit(EXIT_FAILURE);
     }
 
     do {
-        printf("Ingrese una de las siguentes opciones:\n\
+        printf("Ingrese una de las siguentes opciones:\t(PID:%d)\n\
             \t1. Leer un Registro\n\
             \t2. Borrar un Registro\n\
             \t3. Escribir en un Registro existente\n\
             \t4. Dar de alta un Registro\n\n\
-            \t10. Salir\n");
+            \t10. Salir\n", getpid());
 
         // Casteo de las opciones
         fgets(opcion, MESSAGE_SIZE, stdin);
@@ -34,24 +34,25 @@ int main(void) {
 
         switch (opcionEnt)
         {
-        case 1: crearPeticionLectura(&mensaje.mdata); break;
-        case 2: crearPeticionBorrado(&mensaje.mdata); break;
-        case 3: crearPeticionEscritura(&mensaje.mdata); break;
-        case 4: crearPeticionCreacion(&mensaje.mdata); break;
+        case 1:  crearPeticionLectura(&mensaje.mdata); break;
+        case 2:  crearPeticionBorrado(&mensaje.mdata); break;
+        case 3:  crearPeticionEscritura(&mensaje.mdata); break;
+        case 4:  crearPeticionCreacion(&mensaje.mdata); break;
+        case 10: break;
         default:
             printf("Opción inválida\n");
             continue; // Vuelve al inicio del while
         }
 
         // Envío un mensaje o muestro el error en caso de este
-        if (msgsnd(msgid, &mensaje, sizeof(PeticionRegistro), 0) < 0) {
+        if (msgsnd(msgid, &mensaje, sizeof(msgbuf), 0) < 0) {
             perror("Error al enviar el mensaje!");
             exit(EXIT_FAILURE);
         }
 
         // Cambio el tipo de recepción por el pid propio
         mensaje.mtype = getpid();
-        if (msgrcv(msgid, &mensaje, sizeof(PeticionRegistro), mensaje.mtype, 0) < 0) {
+        if (msgrcv(msgid, &mensaje, sizeof(msgbuf), mensaje.mtype, 0) < 0) {
             perror("Error en la recepción del mensaje!");
             exit(EXIT_FAILURE);
         }

@@ -57,7 +57,7 @@ int main() {
         // Si hay un error de lectura, dejamos de leer
         // Si el error no es por msqid inválido, cola borrada ó, 
         // recepción de señal del system en espera, muestro el mensaje de error
-        if (msgrcv(cola_id, &mensaje, sizeof(PeticionRegistro), SERV_TYPE, 0) < 0 && errno != EINVAL && errno != EIDRM && errno != EINTR) {
+        if (msgrcv(cola_id, &mensaje, sizeof(msgbuf), SERV_TYPE, 0) < 0 && errno != EINVAL && errno != EIDRM && errno != EINTR) {
             perror("Error en la lectura de mensajes");
             break;
         } else if (errno != EINVAL || errno != EIDRM || errno != EINTR) break;
@@ -132,7 +132,7 @@ int main() {
 
         // Envio el mensaje ya modificado con la información de la query
         // Nota; no agrego validación de envío por la recepción me es indiferente
-        msgsnd(cola_id, &mensaje, sizeof(PeticionRegistro), 0);
+        msgsnd(cola_id, &mensaje, sizeof(msgbuf), 0);
     }
 
     
