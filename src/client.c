@@ -11,7 +11,7 @@ int main(void) {
 
 
     msgid = obtenerColaMensajes();
-    if (msgid <= 0) {
+    if (msgid < 0) {
         perror("No se pudo obtener la cola de mensajes");
         exit(EXIT_FAILURE);
     }
