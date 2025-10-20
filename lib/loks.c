@@ -12,8 +12,6 @@ pid_t registroAsignado(Lock *inicioLista, long nReg) {
 }
 
 int borrarLock(Lock **inicioLista, pid_t *h, long *nReg) {
-    if (!h || !nReg) return -1; // Se debe buscar por registro o holder, pero debe haber uno
-
     Lock *actual = *inicioLista;
     Lock *prev = NULL;
 
@@ -39,8 +37,6 @@ int borrarLock(Lock **inicioLista, pid_t *h, long *nReg) {
 
 
 int crearLock(Lock **inicioLista, pid_t h, long nReg) {
-    if (!inicioLista) return -1; // Verificamos que halla un puntero
-
     Lock *nuevo = malloc(sizeof(Lock));
     if (!nuevo) return -1;
 
@@ -61,14 +57,16 @@ int crearLock(Lock **inicioLista, pid_t h, long nReg) {
     return 0;
 }
 
-int limpiarCadena(Lock *inicioLista) {
-    if (!inicioLista) return -1;
-
-    // Borro de adelante para atras
-    Lock *ptrAnt = inicioLista;
-    for (Lock *ptrSig = inicioLista; ptrSig; ) {
-        free(ptrAnt);
-        ptrAnt = ptrSig;
-        ptrSig = ptrSig->siguiente;
+int limpiarCadena(Lock **inicioLista) {
+    Lock *actual = *inicioLista; // Apunta al principio para vaciar el primer elemento también
+    
+    while (actual) {
+        Lock *siguiente = actual->siguiente;
+        free(actual);
+        actual = siguiente;
     }
+    
+    // Anulo el primer elemento
+    *inicioLista = NULL;
+    return 0;
 }
