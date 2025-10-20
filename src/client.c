@@ -62,7 +62,7 @@ int main(void) {
         printf("Respuesta:\n\t%s\n", respuesta);
         free(respuesta);
 
-    } while(opcionEnt == 10);
+    } while(opcionEnt != 10);
 
     printf("Chau!\n");
 }
