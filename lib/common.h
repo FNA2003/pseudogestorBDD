@@ -10,7 +10,7 @@
 
 #define MESSAGE_ADDR 0xA
 #define MESSAGE_SIZE 100
-#define SERV_TYPE 0 // tipo que se usará para comunicarse hacia el servidor, los clientes, en otro lado, usan su pid
+#define SERV_TYPE 1 // tipo que se usará para comunicarse hacia el servidor, los clientes, en otro lado, usan su pid
 
 typedef struct PeticionRegistro {
     int argumento; // Entero de retorno ó, pid del proceso cliente (le corresponde a este enviarlo)
