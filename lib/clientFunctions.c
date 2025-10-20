@@ -76,3 +76,43 @@ int crearPeticionCreacion(PeticionRegistro *p) {
 
     return 0;
 }
+
+int crearPeticionLockeo(PeticionRegistro *p) {
+    if (!p) return 1;
+    char aux[MESSAGE_SIZE]; // Buffer auxiliar para tomar numero_registro
+
+    p->argumento = getpid();
+
+    // Obtenemos el número de registro
+    printf("|- Introduzca el número de registro a bloquear: ");
+    if (fgets(aux, MESSAGE_SIZE, stdin) == NULL) return 2;
+    printf("\n");
+
+    // Lo validamos y su conversión a entero
+    if((p->numero_registro = atoi(aux)) < 1) return 3;
+ 
+    // Mensaje indicativo de la petición de lockeo
+    strcpy(p->descripcion, "lock");
+
+    return 0;
+}
+
+int crearPeticionDesblqueo(PeticionRegistro *p) {
+    if (!p) return 1;
+    char aux[MESSAGE_SIZE]; // Buffer auxiliar para tomar numero_registro
+
+    p->argumento = getpid();
+
+    // Obtenemos el número de registro
+    printf("|- Introduzca el número de registro a desbloquear: ");
+    if (fgets(aux, MESSAGE_SIZE, stdin) == NULL) return 2;
+    printf("\n");
+
+    // Lo validamos y su conversión a entero
+    if((p->numero_registro = atoi(aux)) < 1) return 3;
+ 
+    // Mensaje indicativo de la petición de lockeo
+    strcpy(p->descripcion, "unlock");
+
+    return 0;
+}

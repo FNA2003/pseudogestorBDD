@@ -22,5 +22,9 @@ int crearPeticionEscritura(PeticionRegistro *p);
 
 int crearPeticionCreacion(PeticionRegistro *p);
 
+int crearPeticionLockeo(PeticionRegistro *p);
+
+int crearPeticionDesbloqueo(PeticionRegistro *p);
+
 
 #endif

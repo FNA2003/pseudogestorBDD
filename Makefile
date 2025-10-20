@@ -8,7 +8,7 @@ BUILD_DIR = build
 
 # Archivos necesarios en cada build
 CLIENT_SRC = src/client.c lib/common.c lib/clientFunctions.c
-SERVER_SRC = src/server.c lib/common.c lib/serverFunctions.c
+SERVER_SRC = src/server.c lib/common.c lib/serverFunctions.c lib/loks.c
 
 # Dirección de cada ejecutables
 CLIENT_BIN = $(BUILD_DIR)/client.out

@@ -21,7 +21,9 @@ int main(void) {
             \t1. Leer un Registro\n\
             \t2. Borrar un Registro\n\
             \t3. Escribir en un Registro existente\n\
-            \t4. Dar de alta un Registro\n\n\
+            \t4. Dar de alta un Registro\n\
+            \t5. Lockear un Registro\n\
+            \t6. Desbloquear Registro\n\n\
             \t10. Salir\n", getpid());
 
         // Casteo de las opciones
@@ -34,10 +36,12 @@ int main(void) {
 
         switch (opcionEnt)
         {
-        case 1:  crearPeticionLectura(&mensaje.mdata); break;
-        case 2:  crearPeticionBorrado(&mensaje.mdata); break;
-        case 3:  crearPeticionEscritura(&mensaje.mdata); break;
-        case 4:  crearPeticionCreacion(&mensaje.mdata); break;
+        case 1:  crearPeticionLectura(&mensaje.mdata);    break;
+        case 2:  crearPeticionBorrado(&mensaje.mdata);    break;
+        case 3:  crearPeticionEscritura(&mensaje.mdata);  break;
+        case 4:  crearPeticionCreacion(&mensaje.mdata);   break;
+        case 5:  crearPeticionLockeo(&mensaje.mdata);     break;
+        case 6:  crearPeticionDesbloqueo(&mensaje.mdata); break;
         case 10: break;
         default:
             printf("Opción inválida\n");

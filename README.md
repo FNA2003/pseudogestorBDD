@@ -1,1 +1,2 @@
 **NOTA:** Si se cierra el servidor, este borrará la cola de mensajes por ende, si existía algún cliente esperando o enviando un mensaje, fallarán por referencia y llamada del sistema.
+ Validar el resultado de cada crearPeticion... en src/client.c
