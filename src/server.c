@@ -62,7 +62,10 @@ int main() {
             break;
         } else if (errno != EINVAL || errno != EIDRM || errno != EINTR) break;
 
-        printf("Mensaje recibido: %s\n", prtostr(mensaje.mdata));
+        // Cada petición que se recibe la muestro en pantalla como un string
+        char *peticionStr = prtostr(mensaje.mdata);
+        printf("|- Mensaje recibido:\n\t%s\n", peticionStr);
+        free(peticionStr);
 
         // Preparamos la devolución del mensaje, el pid dado
         // por el cliente (en el argumento de msgbuf::mdata(PeticionRegistro)::argumento)
