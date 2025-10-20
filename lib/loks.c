@@ -1,20 +1,5 @@
 #include "loks.h"
 
-// Funcion local que retorna un puntero al último elemento de la lista enlazada
-static Lock *utlimoLock(Lock *inicioLista) {
-    if (!inicioLista) return inicioLista;
-
-    Lock *pAnterior = inicioLista;
-    Lock *pSiguiente = inicioLista->siguiente;
-
-    while(pSiguiente) {
-        pAnterior = pSiguiente;
-        pSiguiente = pSiguiente->siguiente;
-    }
-
-    return pAnterior;
-}
-
 pid_t registroAsignado(Lock *inicioLista, long nReg) {
     if (!inicioLista) return -1;
 
@@ -26,41 +11,52 @@ pid_t registroAsignado(Lock *inicioLista, long nReg) {
     return -2;
 }
 
-int borrarLock(Lock *inicioLista, pid_t *h, long *nReg) {
-    if (inicioLista == NULL) return -1;
-    if (!h && !nReg) return -2; // Se puede buscar por un parámetro u otro, pero deben existir
+int borrarLock(Lock **inicioLista, pid_t *h, long *nReg) {
+    if (!h || !nReg) return -1; // Se debe buscar por registro o holder, pero debe haber uno
 
-    Lock *ptrPrev = inicioLista;
-    
-    for (Lock *ptrSig = inicioLista; ptrSig; ptrSig = ptrSig->siguiente) {
-        // Si hallamos el lock:
-        if ((nReg && ptrSig->numero_registro == *nReg) || (h && ptrSig->holder == *h)) {
-            // Borramos la referencia anterior por la del siguiente
-            ptrPrev->siguiente = ptrSig->siguiente;
-            free(ptrSig);
+    Lock *actual = *inicioLista;
+    Lock *prev = NULL;
+
+    while (actual) {
+        // Si encontramos en una posición el lock
+        if ((h && actual->holder == *h) || (nReg && actual->numero_registro == *nReg)) {
+            // Verificamos si estamos borrando un registro de 'cuerpo'
+            if (prev) {
+                prev->siguiente = actual->siguiente;
+            } else {
+                // O, si estamos borrando el primer nodo
+                *inicioLista = actual->siguiente;
+            }
+            free(actual);
             return 0;
         }
-        ptrPrev = ptrSig;
+        prev = actual;
+        actual = actual->siguiente;
     }
 
-    return -3; // No se encontró che
+    return -1;
 }
 
-int crearLock(Lock *inicioLista, pid_t h, long nReg) {
-    if (inicioLista == NULL) return -1;
-    if (h <= 0 || nReg <= 0) return -2;
 
-    Lock *ptrFin = utlimoLock(inicioLista);
-    
-    Lock *nuevoLock = malloc(sizeof(Lock));
+int crearLock(Lock **inicioLista, pid_t h, long nReg) {
+    if (!inicioLista) return -1; // Verificamos que halla un puntero
 
-    if (!nuevoLock) return -3;
+    Lock *nuevo = malloc(sizeof(Lock));
+    if (!nuevo) return -1;
 
-    nuevoLock->siguiente = NULL;
-    nuevoLock->numero_registro = nReg;
-    nuevoLock->holder = h;
+    nuevo->holder = h;
+    nuevo->numero_registro = nReg;
+    nuevo->siguiente = NULL;
 
-    ptrFin->siguiente = nuevoLock;
+    // Si el puntero es a nulo, creamos el primer elemento
+    if (!*inicioLista) {
+        *inicioLista = nuevo;
+    } else {
+        // Si ya hay elementos, buscamos el último Lock y le agregamos como siguiente este nuevo
+        Lock *ultimo = *inicioLista;
+        while (ultimo->siguiente) ultimo = ultimo->siguiente;
+        ultimo->siguiente = nuevo;
+    }
 
     return 0;
 }
@@ -75,6 +71,4 @@ int limpiarCadena(Lock *inicioLista) {
         ptrAnt = ptrSig;
         ptrSig = ptrSig->siguiente;
     }
-    
-    free(ptrAnt); // Último nodo
 }
