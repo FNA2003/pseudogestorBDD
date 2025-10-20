@@ -30,6 +30,7 @@ int main() {
     // defecto, pués, si el archivo existe, lo "truncará").
     ptrBdd = fopen("db.bin", "r+b");
     if (ptrBdd == NULL && errno == ENOENT) {
+        printf("No existe la base de datos, creandola...\n");
         ptrBdd = fopen("db.bin", "w+b");
         inicializarBdd(ptrBdd); // Da igual si el open anterior no nos dá un puntero, esta función lo valida antes de ejecutar
     }
@@ -46,10 +47,11 @@ int main() {
         exit(EXIT_FAILURE);
     }
     printf("Cola de mensajes preparada!\n");
+    
 
+    printf("Esperando mensajes...\n");
     // Bucle 'infinito' para atender los pedidos de los clientes
     while(ejecutar) {
-        printf("Esperando mensajes...\n");
 
         // Trato de escuchar un mensaje en la message queue
         // Si hay un error de lectura, dejamos de leer
@@ -59,6 +61,8 @@ int main() {
             perror("Error en la lectura de mensajes");
             break;
         } else if (errno != EINVAL || errno != EIDRM || errno != EINTR) break;
+
+        printf("Mensaje recibido: %s\n", prtostr(mensaje.mdata));
 
         // Preparamos la devolución del mensaje, el pid dado
         // por el cliente (en el argumento de msgbuf::mdata(PeticionRegistro)::argumento)
