@@ -1,6 +1,7 @@
-#include "common.h"
-#include "serverFunctions.h"
 #include <signal.h>
+#include "common.h"
+#include "loks.h"
+#include "serverFunctions.h"
 
 // TODO: Che, capaz que habría que poner algún ANSI para darle colores a los
 // prints de la terminal (como el primero con debug).
@@ -13,6 +14,7 @@ void cerrarServicio(int senial);
 int main() {
     FILE *ptrBdd;
     msgbuf mensaje; // Estructura que vamos a usar para comunicarnos en la cola de mensajes
+    Lock *inicioListaLockeo;
 
     printf("Comenzando la configuración...\n");
 
@@ -76,58 +78,93 @@ int main() {
         const char *mensajeEstado;
         // Almacenar estado de retorno
         long temp;
+        // Variable para saber quien lockeo este registro
+        pid_t lockeo = registroAsignado(inicioListaLockeo, mensaje.mdata.numero_registro);
 
-        switch (interpretarQuery(&mensaje.mdata))
-        {
-        case PETICION_BORRAR:
-            temp = borrarRegistro(ptrBdd, mensaje.mdata.numero_registro);
-            // Damos un mensaje según los posibles retornos
-            mensajeEstado = (temp < 0)? "El registro %d está vacío" :
-                            (temp > 0)? "Error interno al borrar el registro %d" :
-                                        "Registro %d borrado!";            
-            // Guardamos en el mensaje a retornar el mensaje de estado
-            sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
-            // Por último, el argumento exigue retorno según si hay o no error
-            // Con 1 => Éxito, 0 => Error
-            mensaje.mdata.argumento = temp == 0;
-            break;
-        case PETICION_CREAR:
-            temp = crearRegistro(ptrBdd, mensaje.mdata.descripcion);
-            // Si se creó se deja la descripción y se da el estado de éxito + numero de registro
-            // Sino, se avisa del error
-            if (temp <= 0) {
-                mensajeEstado = "Error interno en la alta del registro";
-                strcpy(mensaje.mdata.descripcion, mensajeEstado);
+        // Si alguien lockeo este registro y, es este usuario le permitimos
+        // Pero, si no hubo lockeo, se permite la query
+        if (lockeo < 0 || (mensaje.mtype == lockeo && lockeo >= 0)) {
+            switch (interpretarQuery(&mensaje.mdata))
+            {
+            case PETICION_BORRAR:
+                temp = borrarRegistro(ptrBdd, mensaje.mdata.numero_registro);
+                // Damos un mensaje según los posibles retornos
+                mensajeEstado = (temp < 0)? "El registro %d está vacío" :
+                                (temp > 0)? "Error interno al borrar el registro %d" :
+                                            "Registro %d borrado!";            
+                // Guardamos en el mensaje a retornar el mensaje de estado
+                sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+                // Por último, el argumento exigue retorno según si hay o no error
+                // Con 1 => Éxito, 0 => Error
+                mensaje.mdata.argumento = temp == 0;
+                break;
+            case PETICION_CREAR:
+                temp = crearRegistro(ptrBdd, mensaje.mdata.descripcion);
+                // Si se creó se deja la descripción y se da el estado de éxito + numero de registro
+                // Sino, se avisa del error
+                if (temp <= 0) {
+                    mensajeEstado = "Error interno en la alta del registro";
+                    strcpy(mensaje.mdata.descripcion, mensajeEstado);
+                    mensaje.mdata.argumento = 0;
+                } else {
+                    mensaje.mdata.numero_registro = temp;
+                    mensaje.mdata.argumento = 1;
+                }
+                break;
+            case PETICION_ESCRIBIR:
+                temp = escribirRegistro(ptrBdd, mensaje.mdata.numero_registro, mensaje.mdata.descripcion);
+                mensajeEstado = (temp < 0)? "El registro %d está ocupado":
+                                (temp > 0)? "Error interno al escribir en %d":
+                                mensaje.mdata.descripcion;
+                // Copio el mensaje, en caso de que la cadena auxiliar sea la copia de este, no copiará el formato
+                sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+                mensaje.mdata.argumento = temp == 0;
+                break;
+            case PETICION_LEER:
+                temp = leerRegistro(ptrBdd, mensaje.mdata.numero_registro, mensaje.mdata.descripcion);
+                mensajeEstado = (temp < 0)? "El registro %d está vacio":
+                                (temp > 0)? "Error interno al leer en %d":
+                                mensaje.mdata.descripcion; // leerRegistro ya guarda en la cadena el valor leido
+
+                sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+                mensaje.mdata.argumento = temp == 0;
+                break;
+            
+            case PETICION_LOCK:
+                if (lockeo >= 0) { // Ya hay un lock
+                    mensajeEstado = "Ya lockeaste el registro %d";
+                    mensaje.mdata.argumento = 0;
+                } else { // Registro sin lock, se pide lockear
+                    temp = crearLock(&inicioListaLockeo, mensaje.mtype, mensaje.mdata.numero_registro);
+                    mensajeEstado = (temp >= 0)? "Se lockeo el registro %d":
+                                                 "Error interno al tratar de lockear %d";
+                    mensaje.mdata.argumento = temp >= 0;
+                }
+                sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+                break;
+
+            case PETICION_UNLOCK:
+                if (lockeo < 0) { // No hay un lock
+                    mensajeEstado = "No hay ningún lock en el registro %d";
+                    mensaje.mdata.argumento = 0;
+                } else { // Registro lockeado, se pide desbloquear
+                    temp = borrarLock(&inicioListaLockeo, NULL, mensaje.mdata.numero_registro);
+                    mensajeEstado = (temp >= 0)? "Se desbloqueó el registro %d":
+                                                 "Error interno al tratar de desbloquear %d";
+                    mensaje.mdata.argumento = temp >= 0;
+                }
+                sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
+                break;
+
+            case PETICION_INVALIDA:
+            default:
                 mensaje.mdata.argumento = 0;
-            } else {
-                mensaje.mdata.numero_registro = temp;
-                mensaje.mdata.argumento = 1;
+                strcpy(mensaje.mdata.descripcion, "Petición inválida, o no reconocida!\0");
+                break;
             }
-            break;
-        case PETICION_ESCRIBIR:
-            temp = escribirRegistro(ptrBdd, mensaje.mdata.numero_registro, mensaje.mdata.descripcion);
-            mensajeEstado = (temp < 0)? "El registro %d está ocupado":
-                            (temp > 0)? "Error interno al escribir en %d":
-                            mensaje.mdata.descripcion;
-            // Copio el mensaje, en caso de que la cadena auxiliar sea la copia de este, no copiará el formato
-            sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
-            mensaje.mdata.argumento = temp == 0;
-            break;
-        case PETICION_LEER:
-            temp = leerRegistro(ptrBdd, mensaje.mdata.numero_registro, mensaje.mdata.descripcion);
-            mensajeEstado = (temp < 0)? "El registro %d está vacio":
-                            (temp > 0)? "Error interno al leer en %d":
-                            mensaje.mdata.descripcion; // leerRegistro ya guarda en la cadena el valor leido
-
-            sprintf(mensaje.mdata.descripcion, mensajeEstado, mensaje.mdata.numero_registro);
-            mensaje.mdata.argumento = temp == 0;
-            break;
-
-        case PETICION_INVALIDA:
-        default:
+        } else { // No tiene acceso a ese registro, pues se halla lockeado
             mensaje.mdata.argumento = 0;
-            strcpy(mensaje.mdata.descripcion, "Petición inválida, o no reconocida!\0");
-            break;
+            sprintf(mensaje.mdata.descripcion, "Registro %d lockeado por pid: %ld", mensaje.mdata.numero_registro, mensaje.mtype);
         }
 
         // Envio el mensaje ya modificado con la información de la query
@@ -135,8 +172,9 @@ int main() {
         msgsnd(cola_id, &mensaje, sizeof(PeticionRegistro), 0);
     }
 
-    
-    fclose(ptrBdd); // TODO: Agregar validación?
+    // Limpieza
+    limpiarCadena(&inicioListaLockeo);
+    fclose(ptrBdd);
 
     return EXIT_SUCCESS;
 }
