@@ -97,7 +97,7 @@ int crearPeticionLockeo(PeticionRegistro *p) {
     return 0;
 }
 
-int crearPeticionDesblqueo(PeticionRegistro *p) {
+int crearPeticionDesbloqueo(PeticionRegistro *p) {
     if (!p) return 1;
     char aux[MESSAGE_SIZE]; // Buffer auxiliar para tomar numero_registro
 
