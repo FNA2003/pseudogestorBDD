@@ -1,7 +1,8 @@
 #ifndef LOCKS_H
 #define LOCKS_H
 
-#include <unistd.h>
+#include <stdlib.h>
+#include <sys/types.h>
 
 // Lista simplemente enlazada
 typedef struct Lock {
@@ -12,9 +13,8 @@ typedef struct Lock {
 
 
 // Retorna el pid del proceso que lockeo el registro
-// O, -1 en caso de que no haya un lock para este registro
-// Se puede buscar por proceso "holder" o por regristro bloqueado
-pid_t registroAsignado(Lock *inicioLista, pid_t *h, long *nReg);
+// O, un número negativo en caso de que no haya un lock para este registro
+pid_t registroAsignado(Lock *inicioLista, long nReg);
 
 // Elimina la referencia al lockeo EXISTENTE
 // Se puede buscar por proceso "holder" o por regristro bloqueado
