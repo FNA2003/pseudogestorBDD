@@ -38,7 +38,7 @@ int borrarLock(Lock **inicioLista, pid_t *h, long *nReg) {
 
 int crearLock(Lock **inicioLista, pid_t h, long nReg) {
     Lock *nuevo = malloc(sizeof(Lock));
-    if (!nuevo) return -1;
+    if (!nuevo) return -2;
 
     nuevo->holder = h;
     nuevo->numero_registro = nReg;
@@ -58,6 +58,8 @@ int crearLock(Lock **inicioLista, pid_t h, long nReg) {
 }
 
 int limpiarCadena(Lock **inicioLista) {
+    if (!*inicioLista) return -1;
+
     Lock *actual = *inicioLista; // Apunta al principio para vaciar el primer elemento también
     
     while (actual) {

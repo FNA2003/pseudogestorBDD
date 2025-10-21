@@ -148,7 +148,8 @@ int main() {
                     mensajeEstado = "No hay ningún lock en el registro %d";
                     mensaje.mdata.argumento = 0;
                 } else { // Registro lockeado, se pide desbloquear
-                    temp = borrarLock(&inicioListaLockeo, NULL, mensaje.mdata.numero_registro);
+                    temp = mensaje.mdata.numero_registro;
+                    temp = borrarLock(&inicioListaLockeo, NULL, &temp);
                     mensajeEstado = (temp >= 0)? "Se desbloqueó el registro %d":
                                                  "Error interno al tratar de desbloquear %d";
                     mensaje.mdata.argumento = temp >= 0;
