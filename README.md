@@ -1,5 +1,6 @@
 **NOTA:** Si se cierra el servidor, este borrará la cola de mensajes por ende, si existía algún cliente esperando o enviando un mensaje, fallarán por referencia y llamada del sistema.
 
+> Quisiera, si es posible y no lleva mucho tiempo, dividir las librerías y agregar otras para poder delegar más responsabilidades y aislar ~ cuando se usan protocolos ~ y mejorar la legibilidad
 
 # TODO's
 
